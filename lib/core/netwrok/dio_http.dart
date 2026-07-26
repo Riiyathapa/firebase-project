@@ -1,10 +1,9 @@
-import 'package:bloc_implementation/core/response/api_response.dart';
-import 'package:bloc_implementation/utils/local_storage.dart';
-import 'package:bloc_implementation/utils/status_util.dart';
 import 'package:dio/dio.dart';
+import 'package:firebase_implementation/core/response/api_response.dart';
 import 'package:firebase_implementation/utils/local_storage.dart';
 import 'package:firebase_implementation/utils/status_util.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
+
 
 class DioHttp {
   final Dio dio = Dio(
