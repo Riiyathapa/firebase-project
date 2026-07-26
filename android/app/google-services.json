@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "493718522803",
+    "project_id": "first-project-5bdb0",
+    "storage_bucket": "first-project-5bdb0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:493718522803:android:39025efba6fa2cef1c99c6",
+        "android_client_info": {
+          "package_name": "com.riya.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCDj0dTtEJeAPHumdcPjfHkcYSQGEpy8ag"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
