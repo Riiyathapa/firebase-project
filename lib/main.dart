@@ -1,17 +1,19 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_implementation/features/home%20page/logbook/bloc/logbook_bloc.dart';
+import 'package:firebase_implementation/features/home%20page/login/bloc/login_bloc.dart';
 import 'package:firebase_implementation/features/home%20page/presentation/splash_page/splash_page.dart';
 import 'package:firebase_implementation/firebase_options.dart';
 import 'package:firebase_implementation/routes/routes_generator.dart';
+import 'package:firebase_implementation/utils/injection_container.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 void main()async {
   WidgetsFlutterBinding.ensureInitialized();
 await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-
-
-  runApp(const MyApp());
+ runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
@@ -20,7 +22,12 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+     return MultiBlocProvider(
+      providers: [
+        BlocProvider<LoginBloc>(create: (context) => getIt<LoginBloc>()),
+        BlocProvider<LogbookBloc>(create: (context) => getIt<LogbookBloc>()),
+      ],
+    child:  MaterialApp(
       title: 'Flutter Demo',
      debugShowCheckedModeBanner: false,
       theme: ThemeData(
@@ -29,7 +36,9 @@ class MyApp extends StatelessWidget {
       ),
       home: SplashPage(),
         onGenerateRoute: RouteGenerator.generateRoute,
+    ),
     );
+     
   }
 }
 

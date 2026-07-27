@@ -15,7 +15,8 @@ class _BottomNavState extends State<BottomNav> {
   List<Widget> widgetList = [
     HomePage(),
     LogBook(),
-   
+    Assignment(),
+    Attendance(),
   ];
   @override
   Widget build(BuildContext context) {
@@ -36,8 +37,15 @@ class _BottomNavState extends State<BottomNav> {
             icon: Icon(Icons.menu_open),
             label: "Logbook",
           ),
-
-       
+           BottomNavigationBarItem(
+            icon: Icon(Icons.assignment_ind_sharp),
+            label: "Assignment",
+          ),
+        BottomNavigationBarItem(
+            icon: Icon(Icons.note_alt_sharp),
+            label: "Attendance",
+          ),
+        
         ],
       ),
     );
