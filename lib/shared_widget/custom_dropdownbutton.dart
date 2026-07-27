@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-class Customdropdownbutton extends StatelessWidget {
-  Customdropdownbutton({
+class CustomDropdownbutton extends StatelessWidget {
+  CustomDropdownbutton({
     super.key,
     required this.list,
     required this.onChanged,
