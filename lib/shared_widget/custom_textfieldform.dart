@@ -47,7 +47,7 @@ class CustomTextfieldForm extends StatelessWidget {
           labelText: labelText,
           hintText: hintText,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(11)),
-          enabledBorder: OutlineInputBorder(
+          enabledBorder: enabledBorder ??   OutlineInputBorder(
             borderRadius: BorderRadius.circular(11),
             borderSide: BorderSide(color: Colors.purple),
           ),

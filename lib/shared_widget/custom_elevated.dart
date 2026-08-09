@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-
 class CustomElevated extends StatefulWidget {
   final Widget? child;
   final Color? foregroundColor;
@@ -10,6 +9,7 @@ class CustomElevated extends StatefulWidget {
   final String? text;
   final double? borderRadius;
   final double? height;
+  final double? width;
 
   const CustomElevated({
     super.key,
@@ -21,6 +21,7 @@ class CustomElevated extends StatefulWidget {
     this.text,
     this.borderRadius,
     this.height,
+    this.width,
   });
 
   @override
@@ -28,17 +29,16 @@ class CustomElevated extends StatefulWidget {
 }
 
 class _CustomElevatedState extends State<CustomElevated> {
-
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.all(8.0),
       child: SizedBox(
         height: widget.height ?? 55,
-        width: MediaQuery.of(context).size.width,
+        width: widget.width ?? MediaQuery.of(context).size.width,
         child: ElevatedButton(
           style: ElevatedButton.styleFrom(
-            side: BorderSide(color: Colors.blue),
+            side: widget.side ?? BorderSide(color: Colors.blue),
             shadowColor: Colors.black,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(widget.borderRadius ?? 10),

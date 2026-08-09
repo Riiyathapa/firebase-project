@@ -1,23 +1,23 @@
 import 'package:firebase_implementation/features/home%20page/login/bloc/login_bloc.dart';
 import 'package:firebase_implementation/features/home%20page/login/bloc/login_event.dart';
 import 'package:firebase_implementation/features/home%20page/login/bloc/login_state.dart';
-import 'package:firebase_implementation/features/home%20page/presentation/no_internet_page.dart';
 import 'package:firebase_implementation/routes/routes.dart';
 import 'package:firebase_implementation/routes/routes_generator.dart';
-import 'package:firebase_implementation/shared_widget/custom_elevated.dart';
-import 'package:firebase_implementation/shared_widget/custom_textfieldform.dart';
 import 'package:firebase_implementation/utils/helper.dart';
 import 'package:firebase_implementation/utils/status_util.dart';
-import 'package:firebase_implementation/utils/string_const.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
+import 'package:firebase_implementation/shared_widget/custom_elevated.dart';
+import 'package:firebase_implementation/shared_widget/custom_textfieldform.dart';
+import 'package:firebase_implementation/utils/string_const.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class LoginPage extends StatelessWidget {
-  final _formKey = GlobalKey<FormState>();
   LoginPage({super.key});
-  TextEditingController usernameController = TextEditingController();
+
+  final _formKey = GlobalKey<FormState>();
+
   TextEditingController passwordController = TextEditingController();
+  TextEditingController emailaddressController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -32,156 +32,149 @@ class LoginPage extends StatelessWidget {
                 Routes.buttonNavigationRoutes,
               );
             } else if (state.status == StatusUtil.failure) {
-              displaySnackBar("${state.errorMessage}", context);
+              displaySnackBar("${state.message}", context);
             }
           },
-          builder: (context, state) {
-            if (state.status == StatusUtil.noInternet) {
-              return NoInternetPage(
-                onPressed: () {
-                  _sendValue(context);
-                },
-              );
-            }
-            return Stack(
+          builder: (context, state) => SafeArea(
+            child: Stack(
               children: [
                 Ui(context),
                 state.status == StatusUtil.loading
                     ? backdropFilter(context)
                     : SizedBox(),
               ],
-            );
-          },
+            ),
+          ),
         ),
       ),
     );
   }
 
-  void _submit(BuildContext context) {
-    if (_formKey.currentState!.validate()) {
-      _sendValue(context);
-    }
-  }
-
-  void _sendValue(BuildContext context) {
-    context.read<LoginBloc>().add(
-      LoginButtonEvent(
-        username: usernameController.text,
-        password: passwordController.text,
-      ),
-    );
-  }
-
   Widget Ui(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(8.0),
+    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 20),
     child: SingleChildScrollView(
       child: Form(
         key: _formKey,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            SizedBox(height: 20),
+
             Text(
-              loginStr,
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              "Log into\nyour account",
+              style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
             ),
-            SizedBox(height: 14),
-            Text("Please enter the details to login..."),
-            SizedBox(height: 14),
+
+            SizedBox(height: 50),
 
             CustomTextfieldForm(
-              controller: usernameController,
-              labelText: usernameStr,
-              suffixIcon: Icon(Icons.person_2_outlined),
+              controller: emailaddressController,
               autovalidateMode: AutovalidateMode.onUserInteraction,
               validator: (value) {
                 if (value!.isEmpty) {
-                  return usernameVerificationStr;
+                  return "Please enter your email address";
                 }
                 return null;
               },
-            ),
-            SizedBox(height: 12),
-
-            BlocBuilder<LoginBloc, LoginState>(
-              builder: (context, state) => CustomTextfieldForm(
-                controller: passwordController,
-                obscureText: state.showPassword == true ? false : true,
-                autovalidateMode: AutovalidateMode.onUserInteraction,
-                validator: (value) {
-                  if (value!.isEmpty) {
-                    return passwordValidationStr;
-                  }
-                  return null;
-                },
-                labelText: passwordStr,
-                suffixIcon: IconButton(
-                  onPressed: () {
-                    context.read<LoginBloc>().add(PasswordvisibilityEvent());
-                  },
-                  icon: Icon(
-                    state.showPassword
-                        ? Icons.visibility
-                        : Icons.visibility_off,
-                  ),
-                ),
+              hintText: "Email address",
+              prefixIcon: Icon(Icons.person),
+              enabledBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: Colors.grey.shade300),
+              ),
+              focusedBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: Colors.black),
               ),
             ),
-
             SizedBox(height: 12),
 
+            CustomTextfieldForm(
+              controller: passwordController,
+              obscureText: true,
+              hintText: "Password",
+              prefixIcon: Icon(Icons.lock),
+              suffixIcon: Icon(Icons.remove_red_eye_outlined),
+              autovalidateMode: AutovalidateMode.onUserInteraction,
+              validator: (value) {
+                if (value!.isEmpty) {
+                  return "Please enter the password";
+                }
+                return null;
+              },
+              enabledBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: Colors.grey.shade300),
+              ),
+              focusedBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: Colors.black),
+              ),
+            ),
+            SizedBox(height: 15),
+
             Row(
               children: [
                 Spacer(),
                 Text(
-                  "Forgot password?",
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-            SizedBox(height: 16),
-            CustomElevated(
-              text: loginStr,
-              foregroundColor: Colors.white,
-              backgroundColor: Colors.red,
-              onPressed: () {
-                if (_formKey.currentState!.validate()) {
-                  context.read<LoginBloc>().add(
-                    LoginButtonEvent(
-                      username: usernameController.text,
-                      password: passwordController.text,
-                    ),
-                  );
-                }
-              },
-            ),
-
-            SizedBox(height: 15),
-            Row(
-              children: [
-                Expanded(child: Divider(color: Colors.grey)),
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Text(
-                    "OR",
-                    style: TextStyle(fontWeight: FontWeight.w200, fontSize: 14),
+                  " Forgot password?",
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.grey.shade500,
                   ),
                 ),
-                Expanded(child: Divider(color: Colors.grey)),
               ],
             ),
-            SizedBox(height: 40),
+            SizedBox(height: 30),
+
+            Center(
+              child: CustomElevated(
+                side: BorderSide(color: Colors.white),
+                borderRadius: 50,
+                width: 125,
+                height: 55,
+                backgroundColor: Colors.black,
+                foregroundColor: Colors.white,
+                child: Text(
+                  loginStr,
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+                onPressed: () {
+                  if (_formKey.currentState!.validate()) {
+                    context.read<LoginBloc>().add(
+                      LoginButtonEvent(
+                        password: passwordController.text,
+                        emailAddress: emailaddressController.text,
+                      ),
+                    );
+                  }
+                },
+              ),
+            ),
+            SizedBox(height: 30),
+
+            Center(
+              child: Text(
+                " Or login with",
+                style: TextStyle(fontSize: 17, color: Colors.grey.shade700),
+              ),
+            ),
+            SizedBox(height: 25),
+
             Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  noaccountStr,
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                CircleAvatar(
+                  radius: 26,
+                  backgroundImage: AssetImage("assets/images/google.jpg"),
                 ),
-                Spacer(),
-                Text(
-                  signupStr,
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                SizedBox(width: 10),
+                CircleAvatar(
+                  backgroundImage: AssetImage("assets/images/apple.png"),
+                  radius: 25,
                 ),
-                Icon(Icons.arrow_forward_ios),
+                SizedBox(width: 10),
+                CircleAvatar(
+                  backgroundImage: AssetImage("assets/images/facebook.jpg"),
+                  radius: 25,
+                ),
               ],
             ),
           ],
