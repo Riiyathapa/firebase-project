@@ -9,5 +9,11 @@ String autumCollectionStr = 'Autumn\nCollection\n2021';
 String featureProductsStr = 'Feature Products';
 String showAllStr = 'Show all';
 String topCollectionStr = 'Top Collection';
-
-
+String discoverStr = "Discover";
+String addProductsStr = 'Add Product';
+String productNameStr = 'Product name';
+String priceStr = 'Price';
+String productNameValidationStr = 'Product name is required';
+String priceValidationStr = 'Price is required';
+String descriptionStr = 'Description';
+String saveProductStr = 'Save Product';

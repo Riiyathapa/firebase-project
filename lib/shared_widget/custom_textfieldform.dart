@@ -13,6 +13,8 @@ class CustomTextfieldForm extends StatelessWidget {
   final bool obscureText;
   String? initialValue;
   TextEditingController? controller;
+  TextInputType? keyboardType;
+  int? maxLines;
 
   CustomTextfieldForm({
     super.key,
@@ -28,6 +30,8 @@ class CustomTextfieldForm extends StatelessWidget {
     this.obscureText = false,
     this.initialValue,
     this.controller,
+    this.keyboardType,
+    this.maxLines,
   });
 
   @override
@@ -38,6 +42,8 @@ class CustomTextfieldForm extends StatelessWidget {
         initialValue: initialValue,
         onChanged: onChanged,
         validator: validator,
+        keyboardType: keyboardType,
+        maxLines: obscureText ? 1 : (maxLines ?? 1),
         controller: controller,
         obscureText: obscureText,
         autovalidateMode: autovalidateMode,
@@ -47,10 +53,12 @@ class CustomTextfieldForm extends StatelessWidget {
           labelText: labelText,
           hintText: hintText,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(11)),
-          enabledBorder: enabledBorder ??   OutlineInputBorder(
-            borderRadius: BorderRadius.circular(11),
-            borderSide: BorderSide(color: Colors.purple),
-          ),
+          enabledBorder:
+              enabledBorder ??
+              OutlineInputBorder(
+                borderRadius: BorderRadius.circular(11),
+                borderSide: BorderSide(color: Colors.purple),
+              ),
           focusedBorder:
               focusedBorder ??
               OutlineInputBorder(

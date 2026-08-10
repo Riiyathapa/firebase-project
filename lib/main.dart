@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_implementation/features/home%20page/add_products/bloc/add_product_bloc.dart';
 import 'package:firebase_implementation/features/home%20page/login/bloc/login_bloc.dart';
 import 'package:firebase_implementation/features/home%20page/presentation/home_page.dart';
 import 'package:firebase_implementation/features/home%20page/presentation/login_page.dart';
@@ -30,12 +31,15 @@ class MyApp extends StatelessWidget {
       providers: [
         BlocProvider<SignupBloc>(create: (context) => getIt<SignupBloc>()),
         BlocProvider<LoginBloc>(create: (context) => getIt<LoginBloc>()),
+        BlocProvider<AddProductBloc>(
+          create: (context) => getIt<AddProductBloc>(),
+        ),
       ],
       child: MaterialApp(
         title: 'Flutter Demo',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
-        home: HomePage(),
+        home: LoginPage(),
         onGenerateRoute: RouteGenerator.generateRoute,
       ),
     );

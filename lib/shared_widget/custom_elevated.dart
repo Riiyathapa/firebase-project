@@ -10,6 +10,7 @@ class CustomElevated extends StatefulWidget {
   final double? borderRadius;
   final double? height;
   final double? width;
+  final EdgeInsetsGeometry? padding;
 
   const CustomElevated({
     super.key,
@@ -22,6 +23,7 @@ class CustomElevated extends StatefulWidget {
     this.borderRadius,
     this.height,
     this.width,
+    this.padding,
   });
 
   @override
@@ -38,6 +40,7 @@ class _CustomElevatedState extends State<CustomElevated> {
         width: widget.width ?? MediaQuery.of(context).size.width,
         child: ElevatedButton(
           style: ElevatedButton.styleFrom(
+            padding: widget.padding,
             side: widget.side ?? BorderSide(color: Colors.blue),
             shadowColor: Colors.black,
             shape: RoundedRectangleBorder(
