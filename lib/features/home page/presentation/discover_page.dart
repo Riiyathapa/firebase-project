@@ -2,7 +2,8 @@ import 'package:firebase_implementation/shared_widget/custom_elevated.dart';
 import 'package:flutter/material.dart';
 
 class DiscoverPage extends StatelessWidget {
-  const DiscoverPage({super.key});
+  final VoidCallback onNext;
+  const DiscoverPage({super.key, required this.onNext});
 
   @override
   Widget build(BuildContext context) {
@@ -86,7 +87,7 @@ class DiscoverPage extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      onPressed: () {},
+                      onPressed: onNext,
                     ),
                   ],
                 ),

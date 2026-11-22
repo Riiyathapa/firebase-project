@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:pinput/pinput.dart';
 
 class VerificationPage extends StatelessWidget {
   const VerificationPage({super.key});
@@ -44,16 +45,37 @@ class VerificationPage extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 45),
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  VerificationBox(),
-                  VerificationBox(),
-                  VerificationBox(),
-                  VerificationBox(),
-                ],
+              Pinput(
+                length: 4,
+                defaultPinTheme: PinTheme(
+                  width: 46,
+                  height: 46,
+                  textStyle: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.grey.shade400),
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                ),
+                focusedPinTheme: PinTheme(
+                  width: 46,
+                  height: 46,
+                  textStyle: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.black),
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                ),
+                onCompleted: (pin) {
+                  print("OTP: $pin");
+                },
               ),
+
               SizedBox(height: 38),
 
               Text(
@@ -93,6 +115,7 @@ class VerificationBox extends StatelessWidget {
             borderSide: BorderSide(color: Colors.black),
           ),
         ),
+        
       ),
     );
   }

@@ -1,33 +1,35 @@
 class AddProductModel {
-  String? productName;
-  String? price;
-  String? description;
-  String? imageUrl;
+  final String name;
+  final String price;
+  final String description;
+  final String imageUrl;
+  final String? id;
 
   AddProductModel({
-    this.productName,
-    this.price,
-    this.description,
-    this.imageUrl,
+    required this.name,
+    required this.price,
+    required this.description,
+    required this.imageUrl,
+    required this.id,
   });
-
-  factory AddProductModel.fromJson(
-    Map<String, dynamic> json,
-  ) {
-    return AddProductModel(
-      productName: json['productName'],
-      price: json['price'],
-      description: json['description'],
-      imageUrl: json['imageUrl'],
-    );
-  }
 
   Map<String, dynamic> toJson() {
     return {
-      'productName': productName,
-      'price': price,
-      'description': description,
-      'imageUrl': imageUrl,
+      "id": id,
+      "name": name,
+      "price": price,
+      "description": description,
+      "imageUrl": imageUrl,
     };
+  }
+
+  factory AddProductModel.fromJson(Map<String, dynamic> json, String id) {
+    return AddProductModel(
+      name: json["name"] ?? "",
+      price: json["price"] ?? "",
+      description: json["description"] ?? "",
+      imageUrl: json["imageUrl"] ?? "",
+      id: id,
+    );
   }
 }

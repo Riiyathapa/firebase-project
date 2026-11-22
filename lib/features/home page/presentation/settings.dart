@@ -1,3 +1,5 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_implementation/utils/user_role.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_implementation/routes/routes.dart';
 import 'package:firebase_implementation/routes/routes_generator.dart';
@@ -7,13 +9,75 @@ class Setting extends StatelessWidget {
 
   final List<Map<String, dynamic>> menuItems = [
     {"icon": Icons.location_on_outlined, "title": "Address"},
-    {"icon": Icons.credit_card_outlined, "title": "Payment Method"},
     {"icon": Icons.confirmation_num_outlined, "title": "Voucher"},
     {"icon": Icons.favorite_border, "title": "My Wishlist"},
+      if (UserRole.isAdmin)
     {"icon": Icons.inventory_2_outlined, "title": "Add Products"},
     {"icon": Icons.star_border_rounded, "title": "Rate This App"},
     {"icon": Icons.logout, "title": "Log Out"},
   ];
+
+  Future<void> logout(BuildContext context) async {
+    // Show confirmation popup
+    final shouldLogout = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          title: const Text(
+            "Log Out",
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          content: const Text(
+            "Are you sure you want to log out of your account?",
+            style: TextStyle(fontSize: 14),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text("Cancel", style: TextStyle(color: Colors.grey)),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xffE65A75),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              child: const Text("Log Out"),
+            ),
+          ],
+        );
+      },
+    );
+
+    // If user cancels, do nothing
+    if (shouldLogout != true) return;
+
+    try {
+      await FirebaseAuth.instance.signOut();
+
+      if (!context.mounted) return;
+
+      Navigator.of(
+        context,
+      ).pushNamedAndRemoveUntil(Routes.loginRoutes, (route) => false);
+    } catch (e) {
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text("Logout failed: $e")));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +86,7 @@ class Setting extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: const Color(0xffF8F8F8),
         elevation: 0,
-        title: Text(
+        title: const Text(
           "Profile",
           style: TextStyle(color: Colors.black, fontWeight: FontWeight.w600),
         ),
@@ -32,7 +96,8 @@ class Setting extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Column(
           children: [
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
+
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
               decoration: BoxDecoration(
@@ -42,7 +107,7 @@ class Setting extends StatelessWidget {
                   BoxShadow(
                     color: Colors.black.withOpacity(.04),
                     blurRadius: 15,
-                    offset: Offset(0, 5),
+                    offset: const Offset(0, 5),
                   ),
                 ],
               ),
@@ -51,11 +116,14 @@ class Setting extends StatelessWidget {
                   CircleAvatar(
                     radius: 35,
                     backgroundColor: Colors.pink.shade100,
-                    backgroundImage: AssetImage("assets/images/profile.png"),
+                    backgroundImage: const AssetImage(
+                      "assets/images/profile.png",
+                    ),
                   ),
 
-                  SizedBox(width: 15),
-                  Expanded(
+                  const SizedBox(width: 15),
+
+                  const Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -79,12 +147,12 @@ class Setting extends StatelessWidget {
                     height: 42,
                     width: 42,
                     decoration: BoxDecoration(
-                      color: Color(0xffF5F5F5),
+                      color: const Color(0xffF5F5F5),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: IconButton(
                       onPressed: () {},
-                      icon: Icon(
+                      icon: const Icon(
                         Icons.settings,
                         size: 22,
                         color: Colors.black87,
@@ -94,7 +162,9 @@ class Setting extends StatelessWidget {
                 ],
               ),
             ),
-            SizedBox(height: 25),
+
+            const SizedBox(height: 25),
+
             Expanded(
               child: Container(
                 decoration: BoxDecoration(
@@ -104,7 +174,7 @@ class Setting extends StatelessWidget {
                     BoxShadow(
                       color: Colors.black.withOpacity(.05),
                       blurRadius: 20,
-                      offset: Offset(0, 6),
+                      offset: const Offset(0, 6),
                     ),
                   ],
                 ),
@@ -118,8 +188,9 @@ class Setting extends StatelessWidget {
                   ),
                   itemBuilder: (context, index) {
                     final item = menuItems[index];
+
                     return ListTile(
-                      contentPadding: EdgeInsets.symmetric(
+                      contentPadding: const EdgeInsets.symmetric(
                         horizontal: 20,
                         vertical: 4,
                       ),
@@ -130,18 +201,23 @@ class Setting extends StatelessWidget {
                       ),
                       title: Text(
                         item["title"],
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      trailing: Icon(Icons.chevron_right, color: Colors.grey),
-                      onTap: () {
+                      trailing: const Icon(
+                        Icons.chevron_right,
+                        color: Colors.grey,
+                      ),
+                      onTap: () async {
                         if (item["title"] == "Add Products") {
                           RouteGenerator.navigateToPage(
                             context,
                             Routes.addproductRoutes,
                           );
+                        } else if (item["title"] == "Log Out") {
+                          await logout(context);
                         }
                       },
                     );
@@ -149,7 +225,8 @@ class Setting extends StatelessWidget {
                 ),
               ),
             ),
-            SizedBox(height: 20),
+
+            const SizedBox(height: 20),
           ],
         ),
       ),

@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_implementation/core/network/network_service.dart';
 import 'package:firebase_implementation/core/response/api_response.dart';
 import 'package:firebase_implementation/features/home%20page/login/model/login_model.dart';
 import 'package:firebase_implementation/features/home%20page/login/service/login_service.dart';
@@ -8,6 +9,14 @@ class LoginServiceImpl implements LoginService {
   @override
   Future<ApiResponse<void>> login(Loginmodel request) async {
     try {
+       final isConnected = await NetworkService.isConnected();
+      if (!isConnected) {
+        return ApiResponse(
+          message: "No Internet Connection",
+          type: StatusUtil.noInternet,
+        );
+      }
+
       final querySnapshot = await FirebaseFirestore.instance
           .collection("Signup")
           .where("email", isEqualTo: request.emailaddress)

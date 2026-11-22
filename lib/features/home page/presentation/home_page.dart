@@ -1,5 +1,14 @@
+import 'package:firebase_implementation/features/home%20page/add_products/add_products_page.dart';
+import 'package:firebase_implementation/features/home%20page/add_products/bloc/add_product_bloc.dart';
+import 'package:firebase_implementation/features/home%20page/add_products/bloc/add_product_event.dart';
+import 'package:firebase_implementation/features/home%20page/add_products/bloc/get_product_event.dart';
+import 'package:firebase_implementation/features/home%20page/add_products/bloc/get_product_state.dart';
+import 'package:firebase_implementation/features/home%20page/add_products/bloc/get_products_bloc.dart';
+import 'package:firebase_implementation/features/home%20page/login/model/add_product_model.dart';
+import 'package:firebase_implementation/utils/status_util.dart';
 import 'package:firebase_implementation/utils/string_const.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -11,6 +20,13 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _selectedIndex = 0;
 
+  @override
+  void initState() {
+    super.initState();
+
+    context.read<GetProductBloc>().add(GetProductsEvent());
+  }
+
   final _categories = [
     {'icon': Icons.female, 'title': 'Women'},
     {'icon': Icons.male, 'title': 'Men'},
@@ -18,23 +34,23 @@ class _HomePageState extends State<HomePage> {
     {'icon': Icons.brush_outlined, 'title': 'Beauty'},
   ];
 
-  final _featureProducts = [
-    {
-      'img': 'assets/images/feature_product1.png',
-      'name': 'Turtleneck Sweater',
-      'price': '39.99',
-    },
-    {
-      'img': 'assets/images/feature_product2.png',
-      'name': 'Long Sleeve Dress',
-      'price': '45.00',
-    },
-    {
-      'img': 'assets/images/feature_product3.png',
-      'name': 'Sportwear',
-      'price': '80.00',
-    },
-  ];
+  // final _featureProducts = [
+  //   {
+  //     'img': 'assets/images/feature_product1.png',
+  //     'name': 'Turtleneck Sweater',
+  //     'price': '39.99',
+  //   },
+  //   {
+  //     'img': 'assets/images/feature_product2.png',
+  //     'name': 'Long Sleeve Dress',
+  //     'price': '45.00',
+  //   },
+  //   {
+  //     'img': 'assets/images/feature_product3.png',
+  //     'name': 'Sportwear',
+  //     'price': '80.00',
+  //   },
+  // ];
 
   final _recommended = [
     {
@@ -53,6 +69,50 @@ class _HomePageState extends State<HomePage> {
       'price': '29.00',
     },
   ];
+
+  void _confirmDelete(BuildContext context, String id, String name) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('Delete Product'),
+        content: Text('Are you sure you want to delete "$name"?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              context.read<AddProductBloc>().add(DeleteProductEvent(id));
+            },
+            child: Text('Delete', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+  }
+ 
+ void _showEditDialog(
+  BuildContext context,
+  AddProductModel product,
+) {
+  Navigator.push(
+    context,
+    MaterialPageRoute(
+      builder: (context) => BlocProvider.value(
+        value: context.read<AddProductBloc>(),
+        child: AddProductPage(product: product),
+      ),
+    ),
+  ).then((_) {
+    if (mounted) {
+      context.read<GetProductBloc>().add(GetProductsEvent());
+    }
+  });
+}
+ 
+
 
   @override
   Widget build(BuildContext context) {
@@ -177,53 +237,134 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
               SizedBox(height: 16),
-              SizedBox(
-                height: 280,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  padding: EdgeInsets.symmetric(horizontal: 20),
-                  itemCount: _featureProducts.length,
-                  itemBuilder: (context, index) {
-                    final p = _featureProducts[index];
-                    return Padding(
-                      padding: EdgeInsets.only(right: 16),
-                      child: SizedBox(
-                        width: 150,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
-                              child: Container(
-                                height: 190,
-                                width: 150,
-                                color: index == 2
-                                    ? Colors.grey.shade200
-                                    : Colors.transparent,
-                                child: Image.asset(
-                                  p['img']!,
-                                  height: 190,
-                                  width: 150,
-                                  fit: BoxFit.contain,
-                                ),
-                              ),
-                            ),
-                            SizedBox(height: 8),
-                            Text(p['name']!, style: TextStyle(fontSize: 14)),
-                            SizedBox(height: 4),
-                            Text(
-                              '\$ ${p['price']}',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                              ),
-                            ),
-                          ],
-                        ),
+              BlocBuilder<GetProductBloc, GetProductState>(
+                builder: (context, state) {
+                  if (state.status == StatusUtil.loading) {
+                    return const SizedBox(
+                      height: 280,
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+                  if (state.status == StatusUtil.failure) {
+                    return SizedBox(
+                      height: 280,
+                      child: Center(
+                        child: Text(state.message ?? 'Failed to load products'),
                       ),
                     );
-                  },
-                ),
+                  }
+                  if (state.products.isEmpty) {
+                    return const SizedBox(
+                      height: 280,
+                      child: Center(child: Text('No products available')),
+                    );
+                  }
+                  return SizedBox(
+                    height: 280,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      itemCount: state.products.length,
+
+                      itemBuilder: (context, index) {
+                        final product = state.products[index];
+
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 16),
+                          child: SizedBox(
+                            width: 150,
+
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+
+                              children: [
+                                Stack(
+                                  children: [
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(12),
+                                      child: Image.network(
+                                        "${product.imageUrl}",
+                                        height: 190,
+                                        width: 150,
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
+
+                                    //Edit
+                                    Positioned(
+                                      top: 4,
+                                      left: 4,
+                                      child: CircleAvatar(
+                                        backgroundColor: Colors.white
+                                            .withOpacity(0.8),
+                                        radius: 16,
+                                        child: IconButton(
+                                          padding: EdgeInsets.zero,
+                                          icon: const Icon(
+                                            Icons.edit,
+                                            size: 18,
+                                            color: Colors.blue,
+                                          ),
+                                          onPressed: () => _showEditDialog(
+                                            context,
+                                            product
+               
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+
+                                    //Delete
+                                    Positioned(
+                                      top: 4,
+                                      right: 4,
+                                      child: CircleAvatar(
+                                        backgroundColor: Colors.white
+                                            .withOpacity(0.8),
+                                        radius: 16,
+                                        child: IconButton(
+                                          padding: EdgeInsets.zero,
+                                          icon: const Icon(
+                                            Icons.delete_outline,
+                                            size: 18,
+                                            color: Colors.red,
+                                          ),
+                                          onPressed: () => _confirmDelete(
+                                            context,
+                                            product.id!,
+                                            product.name,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+
+                                SizedBox(height: 8),
+                                Text(
+                                  product.name,
+                                  style: const TextStyle(fontSize: 14),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+
+                                const SizedBox(height: 4),
+
+                                Text(
+                                  '\$ ${product.price}',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  );
+                },
               ),
               SizedBox(height: 15),
               Padding(
@@ -320,7 +461,6 @@ class _HomePageState extends State<HomePage> {
                   itemCount: _recommended.length,
                   itemBuilder: (context, index) {
                     final p = _recommended[index];
-
                     return Container(
                       margin: EdgeInsets.only(right: 10),
                       width: 175,

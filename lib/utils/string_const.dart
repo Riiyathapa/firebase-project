@@ -17,3 +17,5 @@ String productNameValidationStr = 'Product name is required';
 String priceValidationStr = 'Price is required';
 String descriptionStr = 'Description';
 String saveProductStr = 'Save Product';
+String searchProductsStr = 'Search products';
+String searchProductForStr = 'Search for a product';

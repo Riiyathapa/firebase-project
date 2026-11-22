@@ -16,7 +16,7 @@ class CustomTextfieldForm extends StatelessWidget {
   TextInputType? keyboardType;
   int? maxLines;
 
-  CustomTextfieldForm({
+  CustomTextfieldForm( {
     super.key,
     this.labelText,
     this.validator,

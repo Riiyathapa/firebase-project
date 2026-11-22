@@ -7,12 +7,25 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:493718522803:android:39025efba6fa2cef1c99c6",
+        "mobilesdk_app_id": "1:493718522803:android:7485a93fad34421e1c99c6",
         "android_client_info": {
-          "package_name": "com.riya.app"
+          "package_name": "com.reeya.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "493718522803-4tdqsi7nu1kfoss9a992io012iui5efc.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.reeya.app",
+            "certificate_hash": "8d50a84c08c6707db37df9058cd351bd1c6dab74"
+          }
+        },
+        {
+          "client_id": "493718522803-223t0bjdf247pp4jegouk345iqrckink.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCDj0dTtEJeAPHumdcPjfHkcYSQGEpy8ag"
@@ -20,7 +33,55 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "493718522803-223t0bjdf247pp4jegouk345iqrckink.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "493718522803-ftoqc4ih70focggfq913ogbppq07ej6i.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.reeya.app"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:493718522803:android:39025efba6fa2cef1c99c6",
+        "android_client_info": {
+          "package_name": "com.riya.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "493718522803-223t0bjdf247pp4jegouk345iqrckink.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCDj0dTtEJeAPHumdcPjfHkcYSQGEpy8ag"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "493718522803-223t0bjdf247pp4jegouk345iqrckink.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "493718522803-ftoqc4ih70focggfq913ogbppq07ej6i.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.reeya.app"
+              }
+            }
+          ]
         }
       }
     }

@@ -17,13 +17,13 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         ),
       );
 
+
       final response = await loginService.login(
         Loginmodel(
           emailaddress: event.emailAddress.trim(),
           password: event.password.trim(),
         ),
       );
-
       emit(
         state.copyWith(
           status: response.type,
@@ -31,5 +31,6 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         ),
       );
     });
+    
   }
 }

@@ -1,6 +1,8 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_implementation/features/home%20page/login/bloc/login_bloc.dart';
 import 'package:firebase_implementation/features/home%20page/login/bloc/login_event.dart';
 import 'package:firebase_implementation/features/home%20page/login/bloc/login_state.dart';
+import 'package:firebase_implementation/features/home%20page/presentation/forgot_password.dart';
 import 'package:firebase_implementation/routes/routes.dart';
 import 'package:firebase_implementation/routes/routes_generator.dart';
 import 'package:firebase_implementation/utils/helper.dart';
@@ -10,6 +12,7 @@ import 'package:firebase_implementation/shared_widget/custom_elevated.dart';
 import 'package:firebase_implementation/shared_widget/custom_textfieldform.dart';
 import 'package:firebase_implementation/utils/string_const.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 class LoginPage extends StatelessWidget {
   LoginPage({super.key});
@@ -18,6 +21,56 @@ class LoginPage extends StatelessWidget {
 
   TextEditingController passwordController = TextEditingController();
   TextEditingController emailaddressController = TextEditingController();
+
+  Future<User?> signInWithGoogle() async {
+    try {
+      final GoogleSignIn googleSignIn = GoogleSignIn.instance;
+
+      await googleSignIn.initialize();
+
+      final GoogleSignInAccount googleUser = await googleSignIn.authenticate();
+
+      final GoogleSignInAuthentication googleAuth = googleUser.authentication;
+
+      final credential = GoogleAuthProvider.credential(
+        idToken: googleAuth.idToken,
+      );
+
+      final UserCredential userCredential = await FirebaseAuth.instance
+          .signInWithCredential(credential);
+
+      return userCredential.user;
+    } on GoogleSignInException catch (e) {
+      print('Google Sign-In Error: ${e.code}');
+      print('Description: ${e.description}');
+      return null;
+    } on FirebaseAuthException catch (e) {
+      print('Firebase Auth Error: ${e.code}');
+      print('Message: ${e.message}');
+      return null;
+    } catch (e) {
+      print('Error: $e');
+      return null;
+    }
+  }
+
+  // Forgot Password Function
+  Future<void> forgotPassword(BuildContext context) async {
+    final email = emailaddressController.text.trim();
+
+    if (email.isEmpty) {
+      displaySnackBar("Please enter your email address first", context);
+      return;
+    }
+
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+
+      displaySnackBar("Password reset link sent to your email", context);
+    } on FirebaseAuthException catch (e) {
+      displaySnackBar(e.message ?? "Something went wrong", context);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -85,6 +138,7 @@ class LoginPage extends StatelessWidget {
                 borderSide: BorderSide(color: Colors.black),
               ),
             ),
+
             SizedBox(height: 12),
 
             CustomTextfieldForm(
@@ -107,21 +161,30 @@ class LoginPage extends StatelessWidget {
                 borderSide: BorderSide(color: Colors.black),
               ),
             ),
-            SizedBox(height: 15),
 
+            SizedBox(height: 15),
             Row(
               children: [
                 Spacer(),
-                Text(
-                  " Forgot password?",
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.grey.shade500,
+                TextButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) => Forgotpassword()),
+                    );
+                  },
+                  child: Text(
+                    " Forgot password?",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.grey.shade500,
+                    ),
                   ),
                 ),
               ],
             ),
+
             SizedBox(height: 30),
 
             Center(
@@ -148,6 +211,7 @@ class LoginPage extends StatelessWidget {
                 },
               ),
             ),
+
             SizedBox(height: 30),
 
             Center(
@@ -156,24 +220,57 @@ class LoginPage extends StatelessWidget {
                 style: TextStyle(fontSize: 17, color: Colors.grey.shade700),
               ),
             ),
+
             SizedBox(height: 25),
 
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                CircleAvatar(
-                  radius: 26,
-                  backgroundImage: AssetImage("assets/images/google.jpg"),
+                InkWell(
+                  onTap: () async {
+                    final user = await signInWithGoogle();
+
+                    if (!context.mounted) return;
+
+                    if (user != null) {
+                      displaySnackBar(
+                        "Successfully logged in with Google",
+                        context,
+                      );
+
+                      RouteGenerator.navigateToPageWithoutStack(
+                        context,
+                        Routes.buttonNavigationRoutes,
+                      );
+                    } else {
+                      displaySnackBar(
+                        "Google Sign-In failed. Please try again.",
+                        context,
+                      );
+                    }
+                  },
+                  child: CircleAvatar(
+                    radius: 26,
+                    backgroundImage: AssetImage("assets/images/google.jpg"),
+                  ),
                 ),
+
                 SizedBox(width: 10),
-                CircleAvatar(
-                  backgroundImage: AssetImage("assets/images/apple.png"),
-                  radius: 25,
+
+                InkWell(
+                  child: CircleAvatar(
+                    backgroundImage: AssetImage("assets/images/apple.png"),
+                    radius: 25,
+                  ),
                 ),
+
                 SizedBox(width: 10),
-                CircleAvatar(
-                  backgroundImage: AssetImage("assets/images/facebook.jpg"),
-                  radius: 25,
+
+                InkWell(
+                  child: CircleAvatar(
+                    backgroundImage: AssetImage("assets/images/facebook.jpg"),
+                    radius: 25,
+                  ),
                 ),
               ],
             ),

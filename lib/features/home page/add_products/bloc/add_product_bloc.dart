@@ -18,8 +18,8 @@ class AddProductBloc extends Bloc<AddProductEvent, AddProductState> {
 
     on<AddProductButtonEvent>((event, emit) async {
       emit(state.copyWith(status: StatusUtil.loading, message: null));
-     
-       if (event.imageFile == null) {
+
+      if (event.imageFile == null) {
         emit(
           state.copyWith(
             status: StatusUtil.failure,
@@ -33,14 +33,41 @@ class AddProductBloc extends Bloc<AddProductEvent, AddProductState> {
 
       final response = await addProductService.addProduct(
         AddProductModel(
-          productName: event.productName.trim(),
+          name: event.name.trim(),
           price: event.price.trim(),
           description: event.description.trim(),
           imageUrl: url ?? "",
+          id: 'id',
         ),
       );
 
       emit(state.copyWith(status: response.type, message: response.message));
+    });
+
+    on<DeleteProductEvent>((event, emit) async {
+      final response = await addProductService.deleteProduct(event.id);
+
+      if (response.type == StatusUtil.success) {
+        final updatedProducts = state.products
+            .where((p) => p.id != event.id)
+            .toList();
+        emit(
+          state.copyWith(products: updatedProducts, message: response.message),
+        );
+      } else {
+        emit(state.copyWith(message: response.message));
+      }
+    });
+
+    on<ResetProductFormEvent>((event, emit) {
+      emit(
+        state.copyWith(
+          imageFile: null,
+          imageUrl: null,
+          status: StatusUtil.initial,
+          message: null,
+        ),
+      );
     });
   }
 }
