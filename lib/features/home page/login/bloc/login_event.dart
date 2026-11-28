@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 
-class LoginEvent extends Equatable {
+abstract class LoginEvent extends Equatable {
+  const LoginEvent();
+
   @override
   List<Object?> get props => [];
 }
@@ -9,14 +11,11 @@ class LoginButtonEvent extends LoginEvent {
   final String emailAddress;
   final String password;
 
-  LoginButtonEvent({
+  const LoginButtonEvent({
     required this.emailAddress,
     required this.password,
   });
 
   @override
-  List<Object?> get props => [
-        emailAddress,
-        password,
-      ];
+  List<Object?> get props => [emailAddress, password];
 }

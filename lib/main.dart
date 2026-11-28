@@ -4,6 +4,7 @@ import 'package:firebase_implementation/features/home%20page/add_products/bloc/g
 import 'package:firebase_implementation/features/home%20page/cart/bloc/cart_bloc.dart';
 import 'package:firebase_implementation/features/home%20page/login/bloc/login_bloc.dart';
 import 'package:firebase_implementation/features/home%20page/payment_method/bloc/payment_bloc.dart';
+import 'package:firebase_implementation/features/home%20page/presentation/login_page.dart';
 import 'package:firebase_implementation/features/home%20page/presentation/signup_page.dart';
 import 'package:firebase_implementation/features/home%20page/signup/bloc/signup_bloc.dart';
 import 'package:firebase_implementation/features/search/bloc/search_bloc.dart';
@@ -179,7 +180,7 @@ class _MyAppState extends State<MyApp> {
         title: 'Flutter Demo',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
-        home: SignupPage(),
+        home: LoginPage(),
       ),
     );
   }

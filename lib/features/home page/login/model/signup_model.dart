@@ -4,7 +4,12 @@ class Signupmodel {
   String? password;
   String? confirmPassword;
 
-  Signupmodel({this.username, this.email, this.password, this.confirmPassword});
+  Signupmodel({
+    this.username,
+    this.email,
+    this.password,
+    this.confirmPassword,
+  });
 
   Signupmodel.fromJson(Map<String, dynamic> json) {
     username = json['username'];
@@ -14,11 +19,9 @@ class Signupmodel {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['username'] = this.username;
-    data['email'] = this.email;
-    data['password'] = this.password;
-    data['confirmPassword'] = this.confirmPassword;
-    return data;
+    return {
+      'username': username,
+      'email': email,
+    };
   }
 }

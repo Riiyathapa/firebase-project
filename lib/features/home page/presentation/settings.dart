@@ -1,24 +1,82 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_implementation/utils/user_role.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_implementation/routes/routes.dart';
 import 'package:firebase_implementation/routes/routes_generator.dart';
 
-class Setting extends StatelessWidget {
-  Setting({super.key});
+class Setting extends StatefulWidget {
+  const Setting({super.key});
 
-  final List<Map<String, dynamic>> menuItems = [
-    {"icon": Icons.location_on_outlined, "title": "Address"},
-    {"icon": Icons.confirmation_num_outlined, "title": "Voucher"},
-    {"icon": Icons.favorite_border, "title": "My Wishlist"},
-      if (UserRole.isAdmin)
-    {"icon": Icons.inventory_2_outlined, "title": "Add Products"},
-    {"icon": Icons.star_border_rounded, "title": "Rate This App"},
-    {"icon": Icons.logout, "title": "Log Out"},
-  ];
+  @override
+  State<Setting> createState() => _SettingState();
+}
+
+class _SettingState extends State<Setting> {
+  bool isAdmin = false;
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    checkUserRole();
+  }
+
+  Future<void> checkUserRole() async {
+    try {
+      final auth = FirebaseAuth.instance;
+      final user = auth.currentUser ?? await auth.authStateChanges().first;
+
+      if (user == null) {
+        if (mounted) {
+          setState(() {
+            isAdmin = false;
+            isLoading = false;
+          });
+        }
+        return;
+      }
+
+      final snapshot = await FirebaseFirestore.instance
+          .collection("Signup")
+          .where("uid", isEqualTo: user.uid)
+          .limit(1)
+          .get();
+
+      final role = snapshot.docs.isNotEmpty
+          ? snapshot.docs.first.data()['role']
+          : 'user';
+
+      if (mounted) {
+        setState(() {
+          isAdmin = role == 'admin';
+          isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          isAdmin = false;
+          isLoading = false;
+        });
+      }
+    }
+  }
+
+  List<Map<String, dynamic>> get menuItems {
+    return [
+      {"icon": Icons.location_on_outlined, "title": "Address"},
+      {"icon": Icons.confirmation_num_outlined, "title": "Voucher"},
+      {"icon": Icons.favorite_border, "title": "My Wishlist"},
+
+      if (isAdmin)
+        {"icon": Icons.inventory_2_outlined, "title": "Add Products"},
+
+      {"icon": Icons.star_border_rounded, "title": "Rate This App"},
+      {"icon": Icons.logout, "title": "Log Out"},
+    ];
+  }
 
   Future<void> logout(BuildContext context) async {
-    // Show confirmation popup
     final shouldLogout = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
@@ -59,7 +117,6 @@ class Setting extends StatelessWidget {
       },
     );
 
-    // If user cancels, do nothing
     if (shouldLogout != true) return;
 
     try {
@@ -120,24 +177,26 @@ class Setting extends StatelessWidget {
                       "assets/images/profile.png",
                     ),
                   ),
-
                   const SizedBox(width: 15),
 
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        const Text(
                           "Riya Thapa",
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        SizedBox(height: 4),
+                        const SizedBox(height: 4),
                         Text(
-                          "riyaaa45@gmail.com",
-                          style: TextStyle(color: Colors.grey, fontSize: 13),
+                          FirebaseAuth.instance.currentUser?.email ?? "",
+                          style: const TextStyle(
+                            color: Colors.grey,
+                            fontSize: 13,
+                          ),
                         ),
                       ],
                     ),
@@ -178,51 +237,55 @@ class Setting extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: ListView.separated(
-                  itemCount: menuItems.length,
-                  separatorBuilder: (context, index) => Divider(
-                    height: 1,
-                    color: Colors.grey.shade200,
-                    indent: 20,
-                    endIndent: 20,
-                  ),
-                  itemBuilder: (context, index) {
-                    final item = menuItems[index];
-
-                    return ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 4,
-                      ),
-                      leading: Icon(
-                        item["icon"],
-                        color: Colors.grey.shade600,
-                        size: 22,
-                      ),
-                      title: Text(
-                        item["title"],
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
+                child: isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : ListView.separated(
+                        itemCount: menuItems.length,
+                        separatorBuilder: (context, index) => Divider(
+                          height: 1,
+                          color: Colors.grey.shade200,
+                          indent: 20,
+                          endIndent: 20,
                         ),
-                      ),
-                      trailing: const Icon(
-                        Icons.chevron_right,
-                        color: Colors.grey,
-                      ),
-                      onTap: () async {
-                        if (item["title"] == "Add Products") {
-                          RouteGenerator.navigateToPage(
-                            context,
-                            Routes.addproductRoutes,
+                        itemBuilder: (context, index) {
+                          final item = menuItems[index];
+
+                          return ListTile(
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 4,
+                            ),
+                            leading: Icon(
+                              item["icon"],
+                              color: Colors.grey.shade600,
+                              size: 22,
+                            ),
+                            title: Text(
+                              item["title"],
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            trailing: const Icon(
+                              Icons.chevron_right,
+                              color: Colors.grey,
+                            ),
+                            onTap: () async {
+                              if (item["title"] == "Add Products") {
+                                if (!isAdmin) return;
+
+                                RouteGenerator.navigateToPage(
+                                  context,
+                                  Routes.addproductRoutes,
+                                );
+                              } else if (item["title"] == "Log Out") {
+                                await logout(context);
+                              }
+                            },
                           );
-                        } else if (item["title"] == "Log Out") {
-                          await logout(context);
-                        }
-                      },
-                    );
-                  },
-                ),
+                        },
+                      ),
               ),
             ),
 

@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_implementation/features/home%20page/add_products/add_products_page.dart';
 import 'package:firebase_implementation/features/home%20page/add_products/bloc/add_product_bloc.dart';
 import 'package:firebase_implementation/features/home%20page/add_products/bloc/add_product_event.dart';
@@ -19,12 +21,32 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   int _selectedIndex = 0;
+  bool isAdmin = false;
 
   @override
   void initState() {
     super.initState();
 
     context.read<GetProductBloc>().add(GetProductsEvent());
+    _checkUserRole();
+  }
+
+  Future<void> _checkUserRole() async {
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) return;
+
+    final querySnapshot = await FirebaseFirestore.instance
+        .collection("Signup")
+        .where("uid", isEqualTo: user.uid)
+        .get();
+
+    if (querySnapshot.docs.isNotEmpty && mounted) {
+      final role = querySnapshot.docs.first.data()['role'];
+      setState(() {
+        isAdmin = role == 'admin';
+      });
+    }
   }
 
   final _categories = [
@@ -68,6 +90,26 @@ class _HomePageState extends State<HomePage> {
       'name': 'White fashion hoodie',
       'price': '29.00',
     },
+    {
+      'img': 'assets/images/recommend2.png',
+      'name': 'Cotton tee',
+      'price': '30.00',
+    },
+    {
+      'img': 'assets/images/recommend2.png',
+      'name': 'Cotton tee',
+      'price': '30.00',
+    },
+    {
+      'img': 'assets/images/recommend1.png',
+      'name': 'White fashion hoodie',
+      'price': '29.00',
+    },
+    {
+      'img': 'assets/images/recommend1.png',
+      'name': 'White fashion hoodie',
+      'price': '29.00',
+    },
   ];
 
   void _confirmDelete(BuildContext context, String id, String name) {
@@ -92,27 +134,22 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
- 
- void _showEditDialog(
-  BuildContext context,
-  AddProductModel product,
-) {
-  Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (context) => BlocProvider.value(
-        value: context.read<AddProductBloc>(),
-        child: AddProductPage(product: product),
-      ),
-    ),
-  ).then((_) {
-    if (mounted) {
-      context.read<GetProductBloc>().add(GetProductsEvent());
-    }
-  });
-}
- 
 
+  void _showEditDialog(BuildContext context, AddProductModel product) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => BlocProvider.value(
+          value: context.read<AddProductBloc>(),
+          child: AddProductPage(product: product),
+        ),
+      ),
+    ).then((_) {
+      if (mounted) {
+        context.read<GetProductBloc>().add(GetProductsEvent());
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -290,53 +327,54 @@ class _HomePageState extends State<HomePage> {
                                       ),
                                     ),
 
-                                    //Edit
-                                    Positioned(
-                                      top: 4,
-                                      left: 4,
-                                      child: CircleAvatar(
-                                        backgroundColor: Colors.white
-                                            .withOpacity(0.8),
-                                        radius: 16,
-                                        child: IconButton(
-                                          padding: EdgeInsets.zero,
-                                          icon: const Icon(
-                                            Icons.edit,
-                                            size: 18,
-                                            color: Colors.blue,
-                                          ),
-                                          onPressed: () => _showEditDialog(
-                                            context,
-                                            product
-               
+                                    //Edit - Admin only
+                                    if (isAdmin)
+                                      Positioned(
+                                        top: 4,
+                                        left: 4,
+                                        child: CircleAvatar(
+                                          backgroundColor: Colors.white
+                                              .withOpacity(0.8),
+                                          radius: 16,
+                                          child: IconButton(
+                                            padding: EdgeInsets.zero,
+                                            icon: const Icon(
+                                              Icons.edit,
+                                              size: 18,
+                                              color: Colors.blue,
+                                            ),
+                                            onPressed: () => _showEditDialog(
+                                              context,
+                                              product,
+                                            ),
                                           ),
                                         ),
                                       ),
-                                    ),
 
-                                    //Delete
-                                    Positioned(
-                                      top: 4,
-                                      right: 4,
-                                      child: CircleAvatar(
-                                        backgroundColor: Colors.white
-                                            .withOpacity(0.8),
-                                        radius: 16,
-                                        child: IconButton(
-                                          padding: EdgeInsets.zero,
-                                          icon: const Icon(
-                                            Icons.delete_outline,
-                                            size: 18,
-                                            color: Colors.red,
-                                          ),
-                                          onPressed: () => _confirmDelete(
-                                            context,
-                                            product.id!,
-                                            product.name,
+                                    //Delete - Admin only
+                                    if (isAdmin)
+                                      Positioned(
+                                        top: 4,
+                                        right: 4,
+                                        child: CircleAvatar(
+                                          backgroundColor: Colors.white
+                                              .withOpacity(0.8),
+                                          radius: 16,
+                                          child: IconButton(
+                                            padding: EdgeInsets.zero,
+                                            icon: const Icon(
+                                              Icons.delete_outline,
+                                              size: 18,
+                                              color: Colors.red,
+                                            ),
+                                            onPressed: () => _confirmDelete(
+                                              context,
+                                              product.id!,
+                                              product.name,
+                                            ),
                                           ),
                                         ),
                                       ),
-                                    ),
                                   ],
                                 ),
 
